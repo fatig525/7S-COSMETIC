@@ -5,6 +5,7 @@ import com.sevensins.cosmetics.data.KillAnim;
 import com.sevensins.cosmetics.net.Payloads;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -39,6 +40,8 @@ public class SevenSinsCosmetics implements ModInitializer {
     private static final Map<UUID, Long> LAST_EQUIP = new HashMap<>();
     /** Anti-duplicate for death effects. */
     private static final Set<UUID> DYING = new HashSet<>();
+    /** Current server instance (set on start, cleared on stop). */
+    private static volatile MinecraftServer SERVER;
 
     @Override
     public void onInitialize() {
@@ -76,6 +79,14 @@ public class SevenSinsCosmetics implements ModInitializer {
             broadcast(server, id, "", "");
         });
 
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> SERVER = server);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            SERVER = null;
+            LOADOUTS.clear();
+            LAST_EQUIP.clear();
+            DYING.clear();
+        });
+
         ServerLivingEntityEvents.AFTER_DEATH.register(SevenSinsCosmetics::onDeath);
     }
 
@@ -111,7 +122,7 @@ public class SevenSinsCosmetics implements ModInitializer {
             }
         } finally {
             // Allow the same player to trigger again after respawn.
-            MinecraftServer srv = victim.getServer();
+            MinecraftServer srv = SERVER;
             if (srv != null) srv.execute(() -> DYING.remove(victim.getUuid()));
             else DYING.remove(victim.getUuid());
         }
