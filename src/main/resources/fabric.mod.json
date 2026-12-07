@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sevensins-cosmetics",
+  "version": "${version}",
+  "name": "7Sins Cosmetics",
+  "description": "Purple Liquid Glass cosmetics: hats and cinematic kill/death animations.",
+  "authors": ["7Sins"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.sevensins.cosmetics.SevenSinsCosmetics"],
+    "client": ["com.sevensins.cosmetics.client.SevenSinsClient"]
+  },
+  "mixins": [
+    { "config": "sevensins-cosmetics.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
