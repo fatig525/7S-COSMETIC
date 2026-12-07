@@ -65,7 +65,7 @@ public abstract class FxInstance {
         String name = "Player";
         if (v != null) {
             name = v.getGameProfile().name();
-            if (v instanceof AbstractClientPlayerEntity a) skin = a.getSkinTextures();
+            if (v instanceof AbstractClientPlayerEntity a) skin = a.getSkin();
         }
         ghost = new GhostPlayerEntity(world, new GameProfile(UUID.randomUUID(), name), victim, skin);
         ghost.setId(nextGhostId++);

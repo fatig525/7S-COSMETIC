@@ -30,8 +30,8 @@ public class GhostPlayerEntity extends OtherClientPlayerEntity {
     }
 
     @Override
-    public SkinTextures getSkinTextures() {
-        return skin != null ? skin : super.getSkinTextures();
+    public SkinTextures getSkin() {
+        return skin != null ? skin : super.getSkin();
     }
 
     @Override

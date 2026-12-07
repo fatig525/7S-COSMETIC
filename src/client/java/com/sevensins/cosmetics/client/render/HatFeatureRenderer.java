@@ -4,7 +4,7 @@ import com.sevensins.cosmetics.SevenSinsCosmetics;
 import com.sevensins.cosmetics.data.Hat;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -53,9 +53,9 @@ public class HatFeatureRenderer extends FeatureRenderer<LivingEntityRenderState,
         final float spin = age * 2.2f;
 
         // Opaque-ish body pass and emissive pass are separate render layers.
-        queue.submitCustom(matrices, RenderLayer.getEntityTranslucent(WHITE), (entry, vc) ->
+        queue.submitCustom(matrices, RenderLayers.entityTranslucent(WHITE), (entry, vc) ->
                 emit(entry, vc, boxes, false, bodyLight, spin));
-        queue.submitCustom(matrices, RenderLayer.getEntityTranslucentEmissive(WHITE), (entry, vc) ->
+        queue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(WHITE), (entry, vc) ->
                 emit(entry, vc, boxes, true, LightmapTextureManager.MAX_LIGHT_COORDINATE, spin));
 
         matrices.pop();

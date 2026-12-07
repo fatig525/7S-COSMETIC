@@ -11,9 +11,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.text.Text;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -675,6 +675,7 @@ public class CosmeticsScreen extends Screen {
         float oBody = p.bodyYaw, oLBody = p.lastBodyYaw, oHead = p.headYaw, oLHead = p.lastHeadYaw;
         float oYaw = p.getYaw(), oPitch = p.getPitch();
         float yaw = 180f + rot + body.yawAdd;
+        EntityRenderState state;
         try {
             p.bodyYaw = yaw;
             p.lastBodyYaw = yaw;
@@ -682,10 +683,9 @@ public class CosmeticsScreen extends Screen {
             p.lastHeadYaw = yaw;
             p.setYaw(yaw);
             p.setPitch(0f);
-            boolean clip = body.clipAtFloor;
-            if (clip) c.enableScissor(x1, y1, x2, Math.round(feetY));
-            InventoryScreen.drawEntity(c, x1, y1, x2, y2, pxPerBlock, translation, rotation, null, p);
-            if (clip) c.disableScissor();
+            // The render state captures the yaws set above (and the hat, via LivingEntityRendererMixin).
+            var renderer = mc.getEntityRenderDispatcher().getRenderer(p);
+            state = renderer.getAndUpdateRenderState(p, 1.0f);
         } finally {
             p.bodyYaw = oBody;
             p.lastBodyYaw = oLBody;
@@ -694,6 +694,10 @@ public class CosmeticsScreen extends Screen {
             p.setYaw(oYaw);
             p.setPitch(oPitch);
         }
+        boolean clip = body.clipAtFloor;
+        if (clip) c.enableScissor(x1, y1, x2, Math.round(feetY));
+        c.addEntity(state, pxPerBlock, translation, rotation, null, x1, y1, x2, y2);
+        if (clip) c.disableScissor();
     }
 
     // ============================================================================================

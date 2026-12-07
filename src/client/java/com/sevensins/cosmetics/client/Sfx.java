@@ -20,13 +20,12 @@ public final class Sfx {
     // ---- UI (respects the global UI sound toggle) -------------------------------------------
 
     public static void ui(RegistryEntry<SoundEvent> s, float pitch, float vol) {
-        if (!ClientConfig.get().uiSound) return;
-        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(s, pitch, vol));
+        ui(s.value(), pitch, vol);
     }
 
     public static void ui(SoundEvent s, float pitch, float vol) {
         if (!ClientConfig.get().uiSound) return;
-        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(s, pitch, vol));
+        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(s, pitch, vol));
     }
 
     public static void menuOpen() { ui(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 0.8f); }
